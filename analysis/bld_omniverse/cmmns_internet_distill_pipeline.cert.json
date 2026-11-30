@@ -1,0 +1,47 @@
+{
+  "schema": "buildlang.superopt-cert/v1",
+  "target": "c",
+  "mir_before_sha256": "370b6b227e8fba6d0eed65c1cde70342feeb188e5ea8e6fabafb6b980cd93bde",
+  "mir_after_sha256": "1c5ac1113f38dd40c166d61ef3e6019cf921145cdb99f97be385ecc9504185d3",
+  "functions_visited": 9,
+  "rewrites_applied": 1,
+  "total_cost_before": 2,
+  "total_cost_after": 0,
+  "verified": true,
+  "steps": [
+    {
+      "function": "check_capture_policy",
+      "block_id": 23,
+      "stmt_index": 0,
+      "dest_local": 23,
+      "rule": "R29_REDUNDANT_LOAD_FOLD",
+      "before": {
+        "FieldLoad": {
+          "base": {
+            "Local": 0
+          },
+          "field_name": "surface_id"
+        }
+      },
+      "after": {
+        "ReuseLocal": {
+          "local": 20,
+          "equivalent": {
+            "FieldLoad": {
+              "base": {
+                "Local": 0
+              },
+              "field_name": "surface_id"
+            }
+          }
+        }
+      },
+      "cost_before": 2,
+      "cost_after": 0,
+      "error_witness": {
+        "kind": "bit_exact"
+      }
+    }
+  ],
+  "cert_sha256": "07dd3ba21898872276020f58af789c97278cc5bd7fc83e71316df82fe2ea5a28"
+}

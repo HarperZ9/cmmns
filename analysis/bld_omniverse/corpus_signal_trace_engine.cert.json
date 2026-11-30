@@ -1,0 +1,142 @@
+{
+  "schema": "buildlang.superopt-cert/v1",
+  "target": "c",
+  "mir_before_sha256": "71cce686c55ca2e3bc55c38168666f5c4e5dc49c4c547d4bd3f74c166bfddb05",
+  "mir_after_sha256": "b7f756ac7f50b7316658def2cb52c57327cbb49834e797ce3b754aee02a3f982",
+  "functions_visited": 33,
+  "rewrites_applied": 4,
+  "total_cost_before": 8,
+  "total_cost_after": 0,
+  "verified": true,
+  "steps": [
+    {
+      "function": "col_str",
+      "block_id": 1,
+      "stmt_index": 3,
+      "dest_local": 10,
+      "rule": "R29_REDUNDANT_LOAD_FOLD",
+      "before": {
+        "FieldLoad": {
+          "base": {
+            "Local": 6
+          },
+          "field_name": "start"
+        }
+      },
+      "after": {
+        "ReuseLocal": {
+          "local": 8,
+          "equivalent": {
+            "FieldLoad": {
+              "base": {
+                "Local": 6
+              },
+              "field_name": "start"
+            }
+          }
+        }
+      },
+      "cost_before": 2,
+      "cost_after": 0,
+      "error_witness": {
+        "kind": "bit_exact"
+      }
+    },
+    {
+      "function": "row_slice",
+      "block_id": 0,
+      "stmt_index": 2,
+      "dest_local": 5,
+      "rule": "R29_REDUNDANT_LOAD_FOLD",
+      "before": {
+        "FieldLoad": {
+          "base": {
+            "Local": 1
+          },
+          "field_name": "start"
+        }
+      },
+      "after": {
+        "ReuseLocal": {
+          "local": 3,
+          "equivalent": {
+            "FieldLoad": {
+              "base": {
+                "Local": 1
+              },
+              "field_name": "start"
+            }
+          }
+        }
+      },
+      "cost_before": 2,
+      "cost_after": 0,
+      "error_witness": {
+        "kind": "bit_exact"
+      }
+    },
+    {
+      "function": "upsert_score",
+      "block_id": 5,
+      "stmt_index": 4,
+      "dest_local": 16,
+      "rule": "R29_REDUNDANT_LOAD_FOLD",
+      "before": {
+        "DerefLoad": {
+          "ptr": {
+            "Local": 1
+          }
+        }
+      },
+      "after": {
+        "ReuseLocal": {
+          "local": 12,
+          "equivalent": {
+            "DerefLoad": {
+              "ptr": {
+                "Local": 1
+              }
+            }
+          }
+        }
+      },
+      "cost_before": 2,
+      "cost_after": 0,
+      "error_witness": {
+        "kind": "bit_exact"
+      }
+    },
+    {
+      "function": "emit_top_hits",
+      "block_id": 18,
+      "stmt_index": 3,
+      "dest_local": 37,
+      "rule": "R29_REDUNDANT_LOAD_FOLD",
+      "before": {
+        "DerefLoad": {
+          "ptr": {
+            "Local": 2
+          }
+        }
+      },
+      "after": {
+        "ReuseLocal": {
+          "local": 34,
+          "equivalent": {
+            "DerefLoad": {
+              "ptr": {
+                "Local": 2
+              }
+            }
+          }
+        }
+      },
+      "cost_before": 2,
+      "cost_after": 0,
+      "error_witness": {
+        "kind": "bit_exact"
+      }
+    }
+  ],
+  "cert_sha256": "e8509983487dbf0875bdb1c71839f2762e930123972b35c479cd60a290e89305"
+}

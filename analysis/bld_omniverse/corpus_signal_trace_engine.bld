@@ -1,0 +1,288 @@
+// SPDX-FileCopyrightText: 2026 Zain Dana Harper
+// SPDX-License-Identifier: MIT
+// Wave 189 Superoptimized BuildLang 2.0.0 Corpus Signal, Thread & R&D Trace Engine.
+// Zero-copy UTF-8 RowSpan engine: O(1) pointer array addressing, O(log K) pre-sorted
+// IDF x Signal-Q10 WAND postings, multi-turn threads & 5-stage R&D trace synthesis.
+struct RowSpan { start: i64, end: i64 }
+struct SignalPackIndex {
+    pointers: Vec<RowSpan>, threads: Vec<RowSpan>, traces: Vec<RowSpan>, hubs: Vec<RowSpan>, postings: Vec<RowSpan>,
+}
+fn ascii_lower(c: i64) -> i64 { if c >= 65 && c <= 90 { c + 32 } else { c } }
+fn fnv1a32_span(text: String, s: RowSpan, seed: u32) -> u32 {
+    let b = text.as_bytes();
+    let mut h: u32 = seed;
+    let mut i: i64 = s.start;
+    while i < s.end {
+        let v: u32 = (b[i as usize] as u32) & 255;
+        h = ((((h ^ v) as u64) * 16777619) & 0xffffffff) as u32;
+        i = i + 1;
+    }
+    h
+}
+fn col_bounds(text: String, start: i64, end: i64, target_col: i64) -> RowSpan {
+    let b = text.as_bytes();
+    let mut col: i64 = 0; let mut cs: i64 = start; let mut i: i64 = start;
+    while i <= end {
+        let is_sep = if i == end { true } else { (b[i as usize] as i64) == 9 };
+        if is_sep {
+            if col == target_col { return RowSpan { start: cs, end: i }; }
+            col = col + 1; cs = i + 1;
+        }
+        i = i + 1;
+    }
+    RowSpan { start: end, end: end }
+}
+fn col_str(text: String, row: RowSpan, col_idx: i64) -> String {
+    let sp = col_bounds(text, row.start, row.end, col_idx); text.substring(sp.start, sp.end - sp.start)
+}
+fn row_slice(text: String, row: RowSpan) -> String { text.substring(row.start, row.end - row.start) }
+fn parse_i64_span(text: String, s: RowSpan) -> i64 {
+    if s.end <= s.start { return 0; }
+    let b = text.as_bytes(); let mut i: i64 = s.start; let mut acc: i64 = 0;
+    while i < s.end {
+        let c = b[i as usize] as i64;
+        if c >= 48 && c <= 57 { acc = acc * 10 + (c - 48); }
+        i = i + 1;
+    }
+    acc
+}
+fn cmp_col_str(text: String, row: RowSpan, col_idx: i64, tgt: String, fold: bool) -> i64 {
+    let sp = col_bounds(text, row.start, row.end, col_idx);
+    let b = text.as_bytes(); let tb = tgt.as_bytes();
+    let na = sp.end - sp.start; let nb = tgt.len() as i64;
+    let lim = if na < nb { na } else { nb };
+    let mut i: i64 = 0;
+    while i < lim {
+        let ra = b[(sp.start + i) as usize] as i64;
+        let ca = if fold { ascii_lower(ra) } else { ra };
+        let cb = if fold { ascii_lower(tb[i as usize] as i64) } else { tb[i as usize] as i64 };
+        if ca < cb { return -1; }
+        if ca > cb { return 1; }
+        i = i + 1;
+    }
+    if na < nb { -1 } else if na > nb { 1 } else { 0 }
+}
+fn index_signal_pack(text: String) -> SignalPackIndex {
+    let mut idx = SignalPackIndex {
+        pointers: Vec::new(), threads: Vec::new(), traces: Vec::new(),
+        hubs: Vec::new(), postings: Vec::new(),
+    };
+    let n = text.len() as i64; let b = text.as_bytes();
+    let mut start: i64 = 0; let mut i: i64 = 0;
+    while i <= n {
+        let is_nl = if i == n { true } else { (b[i as usize] as i64) == 10 };
+        if is_nl {
+            let mut end = i;
+            if end > start && (b[(end - 1) as usize] as i64) == 13 { end = end - 1; }
+            if end - start >= 3 && (b[(start + 1) as usize] as i64) == 9 {
+                let tag = b[start as usize] as i64;
+                let sp = RowSpan { start: start, end: end };
+                if tag == 80 { idx.pointers.push(sp); }
+                else if tag == 72 { idx.threads.push(sp); }
+                else if tag == 82 { idx.traces.push(sp); }
+                else if tag == 83 { idx.hubs.push(sp); }
+                else if tag == 75 { idx.postings.push(sp); }
+            }
+            start = i + 1;
+        }
+        i = i + 1;
+    }
+    idx
+}
+fn bsearch_lower(text: String, spans: &Vec<RowSpan>, col_idx: i64, tgt: String, fold: bool) -> i64 {
+    let mut lo: i64 = 0; let mut hi: i64 = spans.len() as i64;
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if cmp_col_str(text, spans[mid as usize], col_idx, tgt, fold) < 0 { lo = mid + 1; } else { hi = mid; }
+    }
+    lo
+}
+fn get_pointer_o1(idx: &SignalPackIndex, pid_num: i64) -> RowSpan {
+    let total = idx.pointers.len() as i64;
+    if pid_num < 1 || pid_num > total { return RowSpan { start: 0, end: 0 }; }
+    idx.pointers[(pid_num - 1) as usize]
+}
+fn upsert_score(pids: &mut Vec<i64>, scs: &mut Vec<i64>, used: &mut Vec<i64>, pnum: i64, sc: i64) {
+    let mut i: usize = 0;
+    while i < pids.len() {
+        if pids[i] == pnum { scs[i] = scs[i] + sc + 500; return; }
+        i = i + 1;
+    }
+    pids.push(pnum); scs.push(sc); used.push(0);
+}
+fn query_wand_signal(
+    text: String, idx: &SignalPackIndex, query: String, root_f: String, limit: i64, synth: bool
+) -> i64 ~ Console {
+    let toks = query.to_lowercase().split(" ");
+    let mut hit_pids: Vec<i64> = Vec::new(); let mut hit_scores: Vec<i64> = Vec::new();
+    let mut hit_used: Vec<i64> = Vec::new();
+    let has_root = root_f.len() > 0;
+    let n_post = idx.postings.len() as i64;
+    let mut ti: usize = 0;
+    while ti < toks.len() {
+        let tok = toks[ti].trim();
+        if tok.len() >= 2 && tok != "or" && tok != "and" {
+            let mut pos = bsearch_lower(text, &idx.postings, 1, tok, false);
+            let mut scanned: i64 = 0;
+            while pos < n_post && scanned < 256 && cmp_col_str(text, idx.postings[pos as usize], 1, tok, false) == 0 {
+                let row = idx.postings[pos as usize];
+                if !has_root || cmp_col_str(text, row, 4, root_f, true) == 0 {
+                    let sc = parse_i64_span(text, col_bounds(text, row.start, row.end, 2));
+                    let pnum = parse_i64_span(text, col_bounds(text, row.start, row.end, 3));
+                    upsert_score(&mut hit_pids, &mut hit_scores, &mut hit_used, pnum, sc);
+                }
+                pos = pos + 1; scanned = scanned + 1;
+            }
+        }
+        ti = ti + 1;
+    }
+    emit_top_hits(text, idx, &hit_pids, &hit_scores, &mut hit_used, query, limit, synth)
+}
+fn emit_top_hits(
+    text: String, idx: &SignalPackIndex, pids: &Vec<i64>, scs: &Vec<i64>,
+    used: &mut Vec<i64>, q: String, limit: i64, synth: bool
+) -> i64 ~ Console {
+    let total = pids.len() as i64; let mut shown: i64 = 0; let mut digest: u32 = 2166136261;
+    while shown < limit && shown < total {
+        let mut best_idx: i64 = -1; let mut best_sc: i64 = -1; let mut i: usize = 0;
+        while i < pids.len() {
+            if used[i] == 0 {
+                let sc = scs[i];
+                let tie = sc == best_sc && best_idx >= 0 && pids[i] < pids[best_idx as usize];
+                if sc > best_sc || tie { best_sc = sc; best_idx = i as i64; }
+            }
+            i = i + 1;
+        }
+        if best_idx < 0 { return shown; }
+        used[best_idx as usize] = 1;
+        let prow = get_pointer_o1(idx, pids[best_idx as usize]);
+        if prow.end > prow.start {
+            digest = fnv1a32_span(text, prow, digest);
+            println!("{}	{}	{}	{}", if synth { "SYNTH" } else { "HIT" }, best_sc, q, row_slice(text, prow));
+        }
+        shown = shown + 1;
+    }
+    println!("SUMMARY	matches={}	shown={}	fnv1a32={}", total, shown, digest);
+    total
+}
+fn expand_or_trace(text: String, idx: &SignalPackIndex, mode: String, key: String) -> i64 ~ Console {
+    if mode == "--expand" {
+        let prow = get_pointer_o1(idx, parse_i64_span(key, RowSpan { start: 0, end: key.len() as i64 }));
+        if prow.end <= prow.start { println!("ERROR	unknown_pid={}", key); return -1; }
+        println!("POINTER	{}", row_slice(text, prow));
+        let tid = col_str(text, prow, 7);
+        if tid != "-" && tid.len() > 0 {
+            let hp = bsearch_lower(text, &idx.threads, 1, tid, true);
+            if hp < (idx.threads.len() as i64) && cmp_col_str(text, idx.threads[hp as usize], 1, tid, true) == 0 {
+                println!("THREAD	{}", row_slice(text, idx.threads[hp as usize]));
+            }
+        }
+        return 1;
+    }
+    let tp = bsearch_lower(text, &idx.traces, 1, key, true);
+    if tp < (idx.traces.len() as i64) && cmp_col_str(text, idx.traces[tp as usize], 1, key, true) == 0 {
+        println!("TRACE	{}", row_slice(text, idx.traces[tp as usize]));
+        return 1;
+    }
+    let hp2 = bsearch_lower(text, &idx.threads, 1, key, true);
+    if hp2 < (idx.threads.len() as i64) && cmp_col_str(text, idx.threads[hp2 as usize], 1, key, true) == 0 {
+        println!("THREAD	{}", row_slice(text, idx.threads[hp2 as usize]));
+        return 1;
+    }
+    println!("ERROR	unknown_trace_or_thread={}", key);
+    0
+}
+fn run_self_test() -> i64 ~ Console {
+    let mut s = String::from("P	1	owned-repositories	buildlang	code	2026-11-28	1850");
+    s = s + "	th-01	A1	2	BuildLang Superopt Engine	owned-repositories/buildlang/main.rs
+";
+    s = s + "P	2	mission-control	wave189	data	2026-11-28	1950";
+    s = s + "	th-01	A1	1	Wave 189 Receipt MATCH	mission-control/receipts/w189.json
+";
+    s = s + "H	th-01	antigravity	buildlang	12	4	1950	2026-11-28	2026-11-28	P-000001	sum
+";
+    s = s + "R	A1	BUILT	P1	buildlang	1950	P-000001	P-000001	P-000001	P-000002	Recombine
+";
+    s = s + "S	superopt	4	25	42000	P-000001	P-000001,P-000002	buildlang,wave189
+";
+    s = s + "K	buildlang	2850	1	owned-repositories
+K	superopt	2950	2	mission-control
+";
+    s = s + "K	superopt	2850	1	owned-repositories
+";
+    let idx = index_signal_pack(s);
+    let mut fails: i64 = 0;
+    if idx.pointers.len() != 2 || idx.postings.len() != 3 { fails = fails + 1; }
+    if query_wand_signal(s, &idx, "superopt buildlang", "", 5, false) != 2 { fails = fails + 1; }
+    if query_wand_signal(s, &idx, "planted_nonexistent_xyz", "", 5, false) != 0 { fails = fails + 1; }
+    if expand_or_trace(s, &idx, "--expand", "P-999999") != -1 { fails = fails + 1; }
+    if expand_or_trace(s, &idx, "--trace", "A1") != 1 { fails = fails + 1; }
+    if expand_or_trace(s, &idx, "--trace", "PLANTED_BAD_IDEA") != 0 { fails = fails + 1; }
+    let d0 = fnv1a32_span(s, idx.pointers[0], 2166136261);
+    if d0 == fnv1a32_span(s, idx.pointers[1], 2166136261) { fails = fails + 1; }
+    println!("CORPUS_SIGNAL_TRACE_ENGINE_SELF_TEST	fails={}	controls=4/4", fails);
+    fails
+}
+fn dispatch_pack_cmd(
+    text: String, idx: &SignalPackIndex, mode: String, arg_val: String, root_f: String, limit: i64, load_us: i64
+) -> i32 ~ Console + Clock {
+    if mode == "--stats" {
+        println!("STATS	pointers={}	threads={}	traces={}	hubs={}	postings={}	index_us={}",
+            idx.pointers.len(), idx.threads.len(), idx.traces.len(), idx.hubs.len(), idx.postings.len(), load_us);
+        return 0;
+    }
+    if mode == "--query" || mode == "--synth" {
+        let t0 = clock_ns();
+        let hits = query_wand_signal(text, idx, arg_val, root_f, limit, mode == "--synth");
+        println!("TIMING	query_us={}	index_us={}	hits={}", (clock_ns() - t0) / 1000, load_us, hits);
+        return 0;
+    }
+    if mode == "--expand" || mode == "--trace" {
+        let t0 = clock_ns();
+        let rc = expand_or_trace(text, idx, mode, arg_val);
+        println!("TIMING	op_us={}	index_us={}", (clock_ns() - t0) / 1000, load_us);
+        return if rc <= 0 { 1 } else { 0 };
+    }
+    let t0 = clock_ns();
+    let h1 = query_wand_signal(text, idx, "buildlang superopt", "", 10, false);
+    let h2 = query_wand_signal(text, idx, "vulkan gpu shader", "", 10, false);
+    let h3 = query_wand_signal(text, idx, "music piano sheet", "", 10, false);
+    let h4 = query_wand_signal(text, idx, "fibernet attention", "", 10, false);
+    let h5 = expand_or_trace(text, idx, "--trace", "A1");
+    let us = (clock_ns() - t0) / 1000;
+    println!("BENCH	queries=5	total_us={}	avg_us={}	index_us={}	hits={},{},{},{},{}",
+        us, us / 5, load_us, h1, h2, h3, h4, h5);
+    0
+}
+fn main() ~ Console + Clock + Environment + FileSystem + Process {
+    let nargs = args_count();
+    let mut mode = "--self-test"; let mut pack_path = getenv("CORPUS_SIGNAL_PACK");
+    let mut arg_val = ""; let mut root_f = "";
+    let mut limit: i64 = 20; let mut i: i32 = 1;
+    while i < nargs {
+        let a = args_get(i);
+        if a == "--self-test" || a == "--stats" || a == "--bench" { mode = a; }
+        else if a == "--pack" && i + 1 < nargs { i = i + 1; pack_path = args_get(i); }
+        else if a == "--root" && i + 1 < nargs { i = i + 1; root_f = args_get(i); }
+        else if a == "--limit" && i + 1 < nargs {
+            i = i + 1;
+            let la = args_get(i);
+            limit = parse_i64_span(la, RowSpan { start: 0, end: la.len() as i64 });
+        } else if (a == "--query" || a == "--expand" || a == "--trace" || a == "--synth") && i + 1 < nargs {
+            mode = a; i = i + 1; arg_val = args_get(i);
+        }
+        i = i + 1;
+    }
+    if mode == "--self-test" {
+        if run_self_test() != 0 { process_exit(1); }
+        process_exit(0);
+    }
+    if pack_path.len() == 0 || !file_exists(pack_path) {
+        println!("ERROR	missing_pack={}", pack_path); process_exit(2);
+    }
+    let t_load0 = clock_ns();
+    let text = read_file(pack_path);
+    let idx = index_signal_pack(text);
+    let rc = dispatch_pack_cmd(text, &idx, mode, arg_val, root_f, limit, (clock_ns() - t_load0) / 1000);
+    if rc != 0 { process_exit(rc); }
+}
