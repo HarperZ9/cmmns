@@ -1,6 +1,10 @@
-# CMMNS
+<p align="center">
+  <img src="docs/media/banner-cmmns.svg" alt="The Commons (CMMNS): Local-first archival, provenance capture, and direct multi-site .mp4/.flac/transcript study pipeline." width="100%">
+</p>
 
-Site-agnostic browser extension and archival tool (`v3.10.0`, `AGPL-3.0-only` code / `CC-BY-4.0` data and docs). On social platforms (X, YouTube, Reddit, Facebook, Instagram, Bluesky, Threads, TikTok, and Mastodon servers you turn it on for), hovering a reply opens an evidence panel beside it: where the platform places the account, signs of coordination, posting cadence, argument structure, and fact-checker matches. On any other webpage, the universal page adapter captures structured metadata (`cmmns.page/1`, Schema.org, RSS/Atom, JSON data islands) and media into collision-free `daylight.sidecar/1` and `manifest-*.jsonl` records with SHA-256 capture receipts, and the offline CLI verifies Web and AI provenance surfaces (`agent-card.json`, `llms.txt`, JSON-LD, prompt-injection scan, and `engine-receipt/1`). On a phone, tap the post's CMMNS button. CMMNS, spoken "commons", was formerly Daylight Commons, and Radar before that. Releases from 3.9.0 name their files `cmmns-*`; earlier ones keep `radar-*`.
+# CMMNS (The Commons)
+
+Local-first archival and provenance capture extension plus direct multi-site `.mp4`/`.flac`/transcript study pipeline (`v3.11.0`, `178K+` indexed corpus, `19K+` comments, `AGPL-3.0-only` code / `CC-BY-4.0` data and docs). On social platforms (X, YouTube, Reddit, Facebook, Instagram, Bluesky, Threads, TikTok, and Mastodon servers you turn it on for), hovering a reply opens an evidence panel beside it: where the platform places the account, signs of coordination, posting cadence, argument structure, and fact-checker matches. On any other webpage, the universal page adapter captures structured metadata (`cmmns.page/1`, Schema.org, RSS/Atom, JSON data islands) and media into collision-free `daylight.sidecar/1` and `manifest-*.jsonl` records with SHA-256 capture receipts, and the offline CLI verifies Web and AI provenance surfaces (`agent-card.json`, `llms.txt`, JSON-LD, prompt-injection scan, and `engine-receipt/1`). On a phone, tap the post's CMMNS button. CMMNS, spoken "commons", was formerly Daylight Commons, and Radar before that. Releases from 3.9.0 name their files `cmmns-*`; earlier ones keep `radar-*`.
 
 [Overview](https://harperz9.github.io/cmmns.html) ·
 [Install guide](https://harperz9.github.io/cmmns/install.html) ·
@@ -197,6 +201,20 @@ Details are in [PRIVACY.md](PRIVACY.md).
 Open the toolbar popup and choose **Options**, or right-click the icon. You can switch it off per
 site or pause it everywhere, hide areas of the window, stop automatic reading, set retention, clear
 everything, reduce motion and enlarge text.
+
+## One unified 5-flagship ecosystem
+
+The Commons (`HarperZ9/cmmns`) is the local-first archival and study-intake flagship of one connected 5-flagship organism anchored at [harperz9.github.io](https://harperz9.github.io/):
+
+<p align="center">
+  <a href="https://harperz9.github.io/">
+    <img src="docs/media/ecosystem-plate.svg" alt="Unified 5-Flagship Ecosystem Architecture: BuildLang 2.0.0, The Playground (Superframe), The Flywheel, The Commons (CMMNS), and harperz9.github.io" width="100%">
+  </a>
+</p>
+
+- **Powered by [BuildLang (`HarperZ9/buildlang`, `buildc 2.0.0`)](https://github.com/HarperZ9/buildlang):** Self-hosted in BuildLang (with the entire tool ecosystem actively compiling into native BuildLang 2.0.0), `BuildDB`/`BuildQL` (`qdb`) indexes the `178K+` captured study corpus, `19K+` comments, `356K+` corpus pointers, and `4.44M+` turns, while compiled BuildLang WASM verification kernels run directly in browser and Node V8 with zero external dependencies.
+- **Verified by [The Flywheel (`HarperZ9/flywheel`)](https://github.com/HarperZ9/flywheel):** Every capture bundle and `.mp4`/`.flac`/transcript study record seals into `engine-receipt/1` trails auditable alongside `durable_log_rag` (`N76`/`N82`, `100%` Recall-at-1) and `28/28` native audit.
+- **Connected to [The Playground (`HarperZ9/superframe`)](https://github.com/HarperZ9/superframe) and [harperz9.github.io](https://harperz9.github.io/):** Shared provenance schemas, study boards, and the unified front-door map ([HarperZ9/workspace](https://github.com/HarperZ9/workspace)).
 
 ## Verified BuildLang Kernels, WASM Bridges, and RFC 6962 Provenance
 
