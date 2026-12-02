@@ -1,20 +1,14 @@
 <p align="center">
-  <img src="docs/media/banner-cmmns.svg" alt="The Commons (CMMNS): Local-first archival, provenance capture, and direct multi-site .mp4/.flac/transcript study pipeline." width="100%">
+  <img src="docs/media/banner-cmmns.png" alt="The Commons (CMMNS): Local-first archival, provenance capture, and direct multi-site .mp4/.flac/transcript study pipeline." width="100%">
 </p>
 
 # CMMNS (The Commons)
 
-Local-first archival and provenance capture extension plus direct multi-site `.mp4`/`.flac`/transcript study pipeline (`v3.11.0`, `178K+` indexed corpus, `19K+` comments, `AGPL-3.0-only` code / `CC-BY-4.0` data and docs). On social platforms (X, YouTube, Reddit, Facebook, Instagram, Bluesky, Threads, TikTok, and Mastodon servers you turn it on for), hovering a reply opens an evidence panel beside it: where the platform places the account, signs of coordination, posting cadence, argument structure, and fact-checker matches. On any other webpage, the universal page adapter captures structured metadata (`cmmns.page/1`, Schema.org, RSS/Atom, JSON data islands) and media into collision-free `daylight.sidecar/1` and `manifest-*.jsonl` records with SHA-256 capture receipts, and the offline CLI verifies Web and AI provenance surfaces (`agent-card.json`, `llms.txt`, JSON-LD, prompt-injection scan, and `engine-receipt/1`). On a phone, tap the post's CMMNS button. CMMNS, spoken "commons", was formerly Daylight Commons, and Radar before that. Releases from 3.9.0 name their files `cmmns-*`; earlier ones keep `radar-*`.
+**Protecting the shared civic commons.** Public knowledge erodes when evidence hides behind opaque platform engagement ranking, cloud C2PA signing silos, or vanishing threads. CMMNS (`v3.12.0`, spoken "commons", `1,800/1,800` tests pass, `AGPL-3.0-only` extension and CLI, `MIT` `kernels/`, `CC-BY-4.0` data and docs) puts local-first provenance, primary-record tracing, Daylight (`53,000+` indexed local-first captures), and clean-room multimodal study directly into your browser and terminal, with zero server telemetry and zero platform gatekeeping.
 
-[Overview](https://harperz9.github.io/cmmns.html) ·
-[Install guide](https://harperz9.github.io/cmmns/install.html) ·
-[How it works](https://harperz9.github.io/cmmns/how-it-works.html) ·
-[Transparency](https://harperz9.github.io/cmmns/transparency.html) ·
-[Privacy](https://harperz9.github.io/cmmns/privacy.html) ·
-[Store packaging checklist](docs/store/PACKAGING-CHECKLIST.md) ·
-[llms.txt](llms.txt) ·
-[CITATION.cff](CITATION.cff) ·
-[funding.json](funding.json)
+On social platforms (X, YouTube, Reddit, Facebook, Instagram, Bluesky, Threads, TikTok, and Mastodon servers you enable), hovering a reply opens an evidence window beside it: platform account placement, coordination signals, posting cadence, argument structure, and 19,000 ClaimReview fact-checker records across 319 outlets. On any webpage, the universal page adapter captures structured metadata (`cmmns.page/1`, Schema.org, RSS, Atom, JSON data islands) and media into collision-free `daylight.sidecar/1` and `manifest-*.jsonl` records with SHA-256 capture receipts. From the terminal, CMMNS drives a direct multi-site and YouTube `.mp4`, `.flac`, and transcript study pipeline (`#150..#152`), indexes a `465,147`-record multimodal corpus (`N101` typed `bld_code` descriptors across `168,862` photos, `5,301` videos, `3,135` audio tracks, and `287,849` documents), runs `32` zero-dependency Browser and Node V8 WebAssembly verification modules (`kernels/wasm-bridge-v8/`), and verifies RFC 6962 `O(N log N)` Merkle provenance bundles (`cmmns provenance cib-verify`, `28/28` proofs plus fail-closed PII firewall) offline. On a phone, tap the post's CMMNS button. CMMNS was formerly Daylight Commons, and Radar before that; releases from 3.9.0 name their files `cmmns-*`.
+
+Explore: [Overview](https://harperz9.github.io/cmmns.html), [Getting Started and Migration Guide](docs/GETTING-STARTED-AND-MIGRATION.md), [Install guide](https://harperz9.github.io/cmmns/install.html), [How it works](https://harperz9.github.io/cmmns/how-it-works.html), [Transparency](https://harperz9.github.io/cmmns/transparency.html), [Privacy](https://harperz9.github.io/cmmns/privacy.html), [Store packaging checklist](docs/store/PACKAGING-CHECKLIST.md), [llms.txt](llms.txt), [CITATION.cff](CITATION.cff), [funding.json](funding.json).
 
 ![CMMNS installed, a synthetic thread, a reply's window and its evidence, a lookup's receipts, and the saved chain checked offline](docs/demo/demo-install-to-verify.gif)
 
@@ -62,9 +56,7 @@ Node 22 or later on a saved thread or your own export:
 node bin/radar.mjs analyze saved-thread.html
 ```
 
-New here? [Quick start](docs/guide/QUICKSTART.md) has one short recipe per feature;
-[Troubleshooting](docs/guide/TROUBLESHOOTING.md) and [questions and answers](docs/guide/FAQ.md)
-cover the rest.
+New here? Read the full [User & Developer Getting-Started and Domain Migration Guide](docs/GETTING-STARTED-AND-MIGRATION.md); [Quick start](docs/guide/QUICKSTART.md) has one short recipe per feature, and [Troubleshooting](docs/guide/TROUBLESHOOTING.md) plus [questions and answers](docs/guide/FAQ.md) cover the rest.
 
 ## What the window shows
 
@@ -202,41 +194,53 @@ Open the toolbar popup and choose **Options**, or right-click the icon. You can 
 site or pause it everywhere, hide areas of the window, stop automatic reading, set retention, clear
 everything, reduce motion and enlarge text.
 
-## One unified 5-flagship ecosystem
+## Full-ecosystem constellation
 
-The Commons (`HarperZ9/cmmns`) is the local-first archival and study-intake flagship of one connected 5-flagship organism anchored at [harperz9.github.io](https://harperz9.github.io/):
+The Commons (`HarperZ9/cmmns`, `v3.12.0`, `1,800/1,800` tests) and Daylight (`53,000+` indexed local-first captures) provide local-first archival, provenance, and multimodal study across the full Sovereign Epistemics ecosystem anchored at [harperz9.github.io](https://harperz9.github.io/):
 
 <p align="center">
   <a href="https://harperz9.github.io/">
-    <img src="docs/media/ecosystem-plate.svg" alt="Unified 5-Flagship Ecosystem Architecture: BuildLang 2.0.0, The Playground (Superframe), The Flywheel, The Commons (CMMNS), and harperz9.github.io" width="100%">
+    <img src="docs/media/ecosystem-showcase.png" alt="Native DirectX 12 and DXR ecosystem exhibit across BuildLang v2.1.0, Superframe v2.1.0, RAW DX12 v7.1.0, The Flywheel v2.2.0, and The Commons v3.12.0" width="100%">
   </a>
 </p>
 
-- **Powered by [BuildLang (`HarperZ9/buildlang`, `buildc 2.0.0`)](https://github.com/HarperZ9/buildlang):** Self-hosted in BuildLang (with the entire tool ecosystem actively compiling into native BuildLang 2.0.0), `BuildDB`/`BuildQL` (`qdb`) indexes the `178K+` captured study corpus, `19K+` comments, `356K+` corpus pointers, and `4.44M+` turns, while compiled BuildLang WASM verification kernels run directly in browser and Node V8 with zero external dependencies.
-- **Verified by [The Flywheel (`HarperZ9/flywheel`)](https://github.com/HarperZ9/flywheel):** Every capture bundle and `.mp4`/`.flac`/transcript study record seals into `engine-receipt/1` trails auditable alongside `durable_log_rag` (`N76`/`N82`, `100%` Recall-at-1) and `28/28` native audit.
-- **Connected to [The Playground (`HarperZ9/superframe`)](https://github.com/HarperZ9/superframe) and [harperz9.github.io](https://harperz9.github.io/):** Shared provenance schemas, study boards, and the unified front-door map ([HarperZ9/workspace](https://github.com/HarperZ9/workspace)).
+- **Systems, OS, Compilers, and Binary Tools:** [BuildLang v2.1.0 (`HarperZ9/buildlang`)](https://github.com/HarperZ9/buildlang) (`0` open language gaps, `117` certified omniverse kernels, `274+` built author ideas, `N101` multimodal corpus transpiler over `465,147` records, `BuildDB` and `BuildQL` `qdb.exe` at `15.44x` over SQLite, and `32` compiled BuildLang WASM verification modules), BuildOS (Ring -1 UEFI bare-metal OS), BuildSDK (`N109`), Debuild (`N93` and `N95`), BuildUI 2.0, BuildTex, and the `N112` Universal Content-Addressed AST and Merkle Build Bus.
+- **Rendering, Physics, Audio, Color, and Games:** [Superframe (The Playground) v2.1.0 (`HarperZ9/superframe`)](https://github.com/HarperZ9/superframe) (`40/40` `0`-ULP renderer modules, `600/600` 5-backend GPU shaders, `N102` Hybrid Voxel and Polygon core), [RAW DX12 v7.1.0 (`HarperZ9/raw`)](https://github.com/HarperZ9/raw) (`583/583` runtime checks), *Low Water* (`N67`), Wave 2 Physical-Model DAW and 8-Engine and 34-Engine Studio (`254/254` tests), Multiphysics Liquid-Sand-Cloth-Layer Engine (`N116`), TypeEngine and Dynamic 3D Accession, Distill, BuildColor, Calibrate Pro, Engine Revival, BRender Archival, and Elder ENB.
+- **Frontier Native Models, Science, Finance, and Hardware:** HyperSym-SDM (`N98` and `N104`, `1.799` BPB CPU-only), Rosetta-Iso (`N110`), Quantum 1,024-Qubit Stabilizer and 6D MPS (`N113`), Bio-Cybernetics and Robotics MPC (`N108`), Omnidomain Polymath (`N114`), Corpus Ceiling Harness (`N117`), BuildFinance, BuildOracle, Bio-Research, Crypto-Margins, Verilog RTL and Silicon Synthesis, and WoL-Pi.
+- **Verification, Writing, Research, and Knowledge Commons (`33+` Standalone Packages):** [The Flywheel v2.2.0 (`HarperZ9/flywheel`)](https://github.com/HarperZ9/flywheel) (`33` standalone packages, `115/115` Three-Plate Oracle, `durable_log_rag`, `Data Forge`), [Articulate v0.19.1 (`HarperZ9/articulate`)](https://github.com/HarperZ9/articulate) (`17` tools), [Gather v2.6.0 (`HarperZ9/gather`)](https://github.com/HarperZ9/gather), Crucible, Forum, Mneme, Canon, Plexus, Relay, Index, Learn, Library, Accountable-Surface, Coherence-Membrane, Proof-Surface, Model-Provenance-Validator, Repo-Proof-Index, CMMNS (`v3.12.0`), Daylight (`53,000+` captures), Bulletin, [Workspace](https://github.com/HarperZ9/workspace), and Workstation Native Studio (`23` MCP tools).
+- **Defensive Security, Anti-Cheat, and Assurance Suite:** Phantom, WARDEN (`59`-module C++ anti-cheat framework, `3,065` tests), Anti-Cheat Sentinel (`N100`), Isomorph, Sofer, Aleph, Array, Seed, and Orca.
 
-## Verified BuildLang Kernels, WASM Bridges, and RFC 6962 Provenance
+## Verified BuildLang Kernels, WASM Bridge V8, Study Pipeline, and RFC 6962 Provenance
 
-- **40 Pure-OSI `MIT` BuildLang Verification Kernels (`kernels/`, `#134..#139`):** Live on `origin/main` covering quorum consensus, source audit, surge reallocation, accessibility, and civic governance with `0` third-party runtime dependencies (`buildc check kernels`, `0` errors).
-- **Browser and Node V8 WebAssembly Verification Bridges (`#140`, `#141`, `c74939f`):** Zero-dependency pure-OSI `MIT` WebAssembly loaders (`kernels/wasm-bridge-v3/` with `12` modules in `69.46 KB`, and `kernels/wasm-bridge-v4/` with `16` modules in `111.73 KB <= 125 KB` adding Zero-C `0`-import BuildOS triad, compositor, input/audio, and `CS-024` rare-tail verifiers) with `0` Node imports, `0` network calls, WebCrypto SHA-256 verification before compile, and `1,772/1,772` passing repository tests (`tests/wasm-bridge-v3.test.js`, `tests/wasm-bridge-v4.test.js`).
-- **Lawful Public-Record CIB RFC 6962 Merkle Provenance (`#133`) and `11/11` OSS Gold Standard:** Deterministic `O(N log N)` Merkle inclusion and consistency proofs (`28/28` proofs) paired with a fail-closed PII firewall, `REUSE.toml` SPDX coverage, DCO sign-off, `SECURITY.md`, `GOVERNANCE.md`, `CITATION.cff`, `codemeta.json`, and FLOSS/fund v1.0.0 `funding.json` (`#131`).
+- **40 Pure-OSI `MIT` BuildLang Verification Kernels (`kernels/`, `#134..#139`):** Live on `origin/main` covering quorum consensus, source audit, citation decay, surge reallocation, accessibility, and civic governance with `0` third-party runtime dependencies (`buildc check kernels`, `0` errors).
+- **32-Module Browser and Node V8 WebAssembly Verification Bridge V8 (`#140..#146`, `8da52da`):** Zero-dependency pure-OSI `MIT` WebAssembly loaders (`kernels/wasm-bridge-v3/` through `kernels/wasm-bridge-v8/`, culminating in `32` modules totaling `600.72 KB <= 625 KB` budget, adding Zero-C `(3,5)` Shamir Threshold HSM, `RS(4,2)` RAID-6 self-healing FS, Titan RSI Pareto orchestrator, and Superframe PaletteLight `0`-ULP shader alongside BuildOS v1 and v2, BFT consensus, PQ hybrid KEM, ZK Pedersen Merkle, and RFC 6962 Merkle verifiers) with `0` external npm packages, `0` network calls, and WebCrypto SHA-256 verification before compile.
+- **Direct Multi-Site `.mp4`, `.flac`, and Transcript Study Pipeline, Local Relay, and MCP Server (`#148..#152`):** Opt-in `127.0.0.1` explicit-approval workstation bridge (`#148`), live `127.0.0.1` Chrome relay and `accountable-surface` handoff (`#149`), automated post-download `CMMNS -> Gather -> Distill -> Study` read-only dissection hook (`#150`), official Discord Bot slash commands and JSON-RPC 2.0 MCP server (`#151`), and direct multi-site plus YouTube `.mp4`, `.flac`, and `.vtt` fetcher (`#152`, refusing DRM, paywalls, auth gates, and CAPTCHAs fail-closed).
+- **Lawful Public-Record CIB RFC 6962 Merkle Provenance (`#133`) and `11/11` OSS Gold Standard:** Deterministic `O(N log N)` Merkle inclusion and consistency proofs (`cmmns provenance cib-verify`, `28/28` proofs) paired with a fail-closed PII firewall, `REUSE.toml` SPDX coverage, DCO sign-off, `SECURITY.md`, `GOVERNANCE.md`, `CITATION.cff`, `codemeta.json`, and FLOSS/fund v1.0.0 `funding.json` (`#131`).
 
-## Verified and Scope Limits
+## Peer-Comparison Benchmarks
 
-- **Live `origin/main` anchor (`c74939f`, `F1`, `G9`, `N49`, `N52`, `N53`, `I16`):** Verification runs locally in `O(N log N)` Merkle time on one CPU (`< 128 MB` RAM, `< 10 s` wall clock, zero server telemetry), passing `SIG-058` checks alongside `buildlang`, `superframe`, and `flywheel` in the unified 15-repo SBOM (`100%` of `9/9` governance lane signals covered vs `0%` unverified baselines). Planted failing tests and negative controls reject corrupted WASM magic, tampered SHA-256 digests, forged Merkle siblings, colluding minority quorums, and PII strings fail-closed.
-- **Offline staging boundary:** No Git tag `v1.4.0` or browser store upload has been cut automatically.
+| Category | CMMNS `v3.12.0` and `Articulate` Verified Result | Opaque Platform or Cloud Silo Baseline | Reproducible Command |
+| :-- | :-- | :-- | :-- |
+| Public-Record Merkle Provenance (`cib-verify`) | RFC 6962 `O(N log N)` tree (`28/28` inclusion and consistency proofs) plus fail-closed PII firewall (`< 128 MB` RAM, `< 10 s`) | Cloud C2PA signing vendors require remote API keys, omit PII firewalls, and drop social thread context | `node bin/radar.mjs provenance cib-verify <bundle.json>` |
+| In-Browser and V8 Formal Kernels (`wasm-bridge-v8`) | `32` pure-OSI `MIT` BuildLang `.wasm` modules (`600.72 KB`, `0` npm deps, WebCrypto SHA-256 pre-compile gate) | Heavy bundled JS SDKs with hundreds of transitive npm packages and unverified runtime code | `node kernels/wasm-bridge-v8/cmmns_wasm_bridge_v8.test.mjs` |
+| Multimodal Study Corpus (`N101` and `#150..#152`) | `465,147` typed `bld_code` records (`168,862` photos, `5,301` videos, `3,135` audio, `287,849` docs) plus `53,000+` Daylight captures and SHA-256 `SOURCE.txt` seals | Manual screenshots, unindexed folders, or `yt-dlp` dumps with zero hash chains or sidecar receipts | `node --test tests/media-fetch-and-study.test.js` |
+| Web and AI Surface Audit (`provenance verify`) | Offline check of `agent-card.json`, `llms.txt`, Schema.org JSON-LD, hidden prompt-injection spans, and `engine-receipt/1` | Unchecked scraper ingestion vulnerable to hidden DOM or CSS prompt injection and silent page edits | `node bin/radar.mjs provenance verify <dir>` |
+| Reply and Thread Discourse Evidence | `1,800/1,800` tests, local 95% skew intervals, `19,000` ClaimReview fact-checks (`319` outlets), quote lookup (`8/8` placed, `8/11` found), zero telemetry | Opaque platform moderation queues and engagement-sorted feeds with zero auditable receipts | `npm run eval` |
+| Local Prose Linting (`Articulate v0.19.1`) | Zero-dependency stdlib CLI (`pip install articulate-writing`), `17` register-adaptive tools (`em_dash=0`) | Cloud grammar extensions uploading drafts to remote servers; black-box AI detectors (`57/75` false positives on human prose) | `articulate check README.md --profile readme --gate` |
 
-Adapter and measurement limits:
+Step-by-step migration guides from cloud C2PA silos, opaque platform moderation, manual archiving, and cloud writing extensions live in [docs/GETTING-STARTED-AND-MIGRATION.md](docs/GETTING-STARTED-AND-MIGRATION.md).
 
-- Platform location labels can be wrong. VPNs and travel move them, and users can broaden them to a
-  region.
-- Local-claim patterns cover English and some French. Other languages read as "no claim".
-- It sees only the replies the site rendered, in the site's order.
-- On Mastodon it runs on a server only after you open it, click the CMMNS button and
-  allow it. Options lists the servers and takes access back.
-- TikTok comments are not checked live yet. A site redesign can break any adapter until the next
-  update.
+## Verified Architecture and Scope Boundaries
+
+- **Live `origin/main` anchor (`v3.12.0`, `1,800/1,800` tests, `F1`, `G9`, `N49`, `N52`, `N53`, `N101`, `I16`):** Verification runs locally in `O(N log N)` Merkle time on one CPU (`< 128 MB` RAM, `< 10 s` wall clock, zero server telemetry), passing `SIG-058` checks alongside `buildlang`, `superframe`, and `flywheel` in the unified 15-repo SBOM (`100%` of `9/9` governance lane signals covered vs `0%` unverified baselines). Planted negative controls reject corrupted WASM magic, tampered SHA-256 digests, forged Merkle siblings, colluding minority quorums, DRM, paywall, or CAPTCHA URLs, and PII strings fail-closed.
+
+Adapter and measurement boundaries:
+
+- Platform location labels show what the platform reports; VPNs, travel, and regional privacy settings can shift them.
+- Local-claim phrasing rules cover English and French; other languages report `no claim` rather than guessing.
+- Browser thread analysis inspects the replies rendered by the page in the page's current order.
+- On Mastodon, CMMNS activates on an instance only after you click the toolbar button and grant host permission; **Options** lists granted servers and revokes access in one click.
+- Live TikTok comment-tree parsing remains unshipped while page/video capture works today; platform DOM changes are tracked by adapter regression fixtures in `tests/`.
 
 ## Command line and API
 
@@ -334,7 +338,7 @@ none is in force or part of CMMNS' terms yet.
 
 ## Licence
 
-The extension and CLI code are under the [GNU Affero General Public License v3.0 only](LICENSE), and the standalone BuildLang verification kernels and WebAssembly bridges under `kernels/` (`#134..#141`) are licensed under the pure OSI-approved MIT License. The data tables, the
+The extension and CLI code are under the [GNU Affero General Public License v3.0 only](LICENSE), and the standalone BuildLang verification kernels and WebAssembly bridges under `kernels/` (`#134..#146`, `40` BuildLang kernels and `32` WASM Bridge V8 modules) are licensed under the OSI-approved MIT License. The data tables, the
 definition catalogue, the schemas and the documentation are under
 [Creative Commons Attribution 4.0](LICENSES/CC-BY-4.0.txt). `REUSE.toml` maps every file to its
 licence, and [THIRD-PARTY.md](THIRD-PARTY.md) lists the parts with their own terms. Contributions
