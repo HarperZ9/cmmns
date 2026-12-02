@@ -1,0 +1,10 @@
+# CMMNS (The Commons) Project Status (v3.12.0, 2026-12-01)
+
+CMMNS (`v3.12.0`) is the local-first browser extension (Manifest V3 for Chrome, Edge, Brave, and Firefox) and offline command-line workbench for social and web provenance, universal webpage and full-video archival (`cmmns.page/1`, `cmmns.video/1`), investigation case dossiers, and cryptographic provenance verification. Every inspection and verification pass runs locally on the reader's own machine without telemetry or remote tracking.
+
+## Verified 2026-12-01 Capabilities
+
+- **Offline CLI & RFC 6962 Merkle Provenance (`bin/radar.mjs`):** `cmmns analyze`, `cmmns verify`, `cmmns capture verify`, `cmmns provenance verify`, and `cmmns provenance cib-verify` verify signed evidence chains, `agent-card.json`, `llms.txt`, Schema.org JSON-LD, C2PA Content Credentials, RFC 6962 Merkle roots and inclusion proofs, PII firewall rules, and `engine-receipt/1` seals locally with zero network requests.
+- **32 Browser & V8 WebAssembly Verification Modules (`kernels/`):** Ships `32` pure-MIT `.wasm` verification bridges (`600.72 KB` total) executing inside both V8 CLI and browser extension workers, covering BuildOS zero-C attestation, BFT consensus, Pedersen and Schnorr ZK proofs, Shamir threshold HSM, Reed-Solomon RAID-6 storage, citation-decay checks, and Sybil-resistant `merit_ledger.bld` accounting.
+- **Universal Archival, Share-Clean & Case Workbench:** Right-click and CLI capture of pages, video transcripts, chapters, and comment trees (`SOURCE.txt` + `SHA256SUMS`), lossless metadata stripping (`cmmns clean`), carrier-safe ephemeral signing, and multi-profile legal/journalistic/research dossier exports.
+- **Deterministic Store & Self-Distribution Packaging (`scripts/package.mjs`, `scripts/amo-source.mjs`):** Produces byte-reproducible `cmmns-chrome-3.12.0.zip`, `cmmns-firefox-3.12.0.xpi`, `cmmns-firefox-self-3.12.0.xpi`, `docs/store/amo-source-3.12.0.zip`, `FILES-3.12.0.sha256`, and `SHA256SUMS` (`1,800/1,800` passing tests).
