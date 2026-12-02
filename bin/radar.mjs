@@ -133,6 +133,7 @@ async function verify(file, f) {
 }
 
 export async function main(argv) {
+  if (argv[0] === "version" || argv[0] === "--version" || argv[0] === "-V") { print(`cmmns ${radarVersion()}\n`); return 0; }
   if (argv[0] === "likes") { print(await likesCommand(argv.slice(1))); return 0; }
   if (argv[0] === "case") { const r = await runCaseCommand(argv.slice(1)); print(r.out); return process.exitCode || r.code; }
   if (argv[0] === "protect" && argv[1] && !argv.includes("--help")) { print(protectCommand(argv[1])); return 0; }

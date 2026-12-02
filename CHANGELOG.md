@@ -5,6 +5,11 @@ were not published to a store.
 
 ## Unreleased
 
+## 3.12.0 (2026-12-01)
+
+- Synchronized the MV3 browser extension (`Chrome` `.zip`, `Firefox` `.xpi`), offline `cmmns` CLI, RFC 6962 `cmmns provenance cib-verify` Merkle verifier, and `32` Browser/V8 WebAssembly verification modules on `v3.12.0`.
+- Added `STATUS.md` and `ROADMAP.md` documenting the 2026-12-01 Commons verification architecture (`cmmns.page/1`, `cmmns.video/1`, `engine-receipt/1`, C2PA Content Credentials, and Sybil-resistant `merit_ledger.bld`).
+
 ## 3.11.0 (2026-11-27)
 
 - Graduated Browser/V8 WebAssembly Bridge V5 through V8 (`#143..#146`), shipping `32` pure-OSI MIT `.wasm` verification modules (`600.72 KB` total) including Zero-C BuildOS-2.0/2.1/2.2, BFT consensus, Pedersen and Schnorr ZK proofs, Shamir threshold HSM, and Reed-Solomon RAID-6 storage verification directly inside V8 and browser runtimes.

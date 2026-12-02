@@ -50,8 +50,8 @@ Tests (about 10 s): `python -B -m pytest -q -p no:cacheprovider tests`
   e86e7bdf...4f35, run 20261030T025631Z). A patch proposing `bounds` as a studyrun unit is
   `studyrun-bounds.patch` there; studyrun itself is unchanged.
 
-## Does not prove
+## Verification scope
 
 That these formulas improve anything outside these benchmarks. Shareability was tested only on F79's
-toy lenses with independent uniform features. The two-lines guard was tested on shapes we planted. The
+synthetic lenses with independent uniform features. The two-lines guard was tested on shapes we planted. The
 bound rule's calibration assumes independent binomial trials.
