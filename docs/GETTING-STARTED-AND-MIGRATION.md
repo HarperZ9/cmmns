@@ -1,7 +1,7 @@
 <!-- writing-profile: readme -->
-# Getting Started, Developer Architecture, and Domain Migration Guide (`CMMNS v3.12.0` and `Articulate v0.19.1`)
+# Getting Started, Developer Architecture, and Domain Migration Guide (`CMMNS v3.13.0` and `Articulate v0.19.1`)
 
-**Protecting the shared civic commons.** CMMNS (`v3.12.0`, spoken "commons", `1,800/1,800` tests pass) gives readers, journalists, researchers, and developers local-first provenance, Daylight (`53,000+` indexed local-first captures), primary-record tracing, and clean-room multimodal study without platform gatekeeping or server telemetry. Paired with **Articulate** (`v0.19.1`, `17`-tool register-adaptive writing and STE engine, OSI-approved MIT License), it covers both halves of public evidence: verifying what arrives from the web and sharpening the prose you publish back to it.
+**Protecting the shared civic commons.** CMMNS (`v3.13.0`, spoken "commons") gives readers, journalists, researchers, and developers local-first provenance, Daylight (`53,000+` indexed local-first captures), primary-record tracing, and clean-room multimodal study without platform gatekeeping or server telemetry. Paired with **Articulate** (`v0.19.1`, `17`-tool register-adaptive writing and STE engine, OSI-approved MIT License), it covers both halves of public evidence: verifying what arrives from the web and sharpening the prose you publish back to it.
 
 ---
 
@@ -73,7 +73,7 @@ articulate check README.md --profile readme --gate
 
 ## Part 2: Developer Architecture and Runtime Walkthrough
 
-### 1. Repository Layout (`v3.12.0`, Zero Runtime npm Dependencies)
+### 1. Repository Layout (`v3.13.0`, Zero Runtime npm Dependencies)
 
 | Directory / Module | License | Technical Role |
 | :-- | :-- | :-- |

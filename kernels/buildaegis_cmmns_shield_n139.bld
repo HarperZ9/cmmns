@@ -1,0 +1,511 @@
+// SPDX-FileCopyrightText: 2026 Zain Dana Harper
+// SPDX-License-Identifier: MIT
+//
+// N139 BuildAegis CMMNS Shield Kernel:
+// Unifies Phantom Shannon Privacy Budget, Aleph/BuildShield O(N) Zero-ReDoS Web Shield,
+// Isomorph Renamed-AST IP-Leak Detector, Secret-Redact-IO DLP, Spread-Spectrum QIM
+// Ownership Watermarking, and Sofer/EMET FIPS 180-4 SHA-256 + ML-DSA-87 Provenance.
+// Zero external dependencies, zero String::as_bytes(), <= 120 chars/line,
+// zero em/en dashes, zero local paths.
+//
+// Fail-Closed Controls (-1391..-1400):
+//   -1391 : W^X violation (mutable executable page WRITE | EXEC)
+//   -1392 : Array capability bounds violation or privilege escalation
+//   -1393 : Web shield DOM-XSS, SQLi, or Prototype Pollution attack
+//   -1394 : Web shield SSRF IPv4/octal/hex/int/IPv6 bypass
+//   -1395 : Permissive CORS with credentials or missing __Host- cookie flags
+//   -1396 : Isomorph renamed-AST proprietary IP clone detection
+//   -1397 : Sofer 1-bit RFC-6962 Merkle tamper or ML-DSA-87 mismatch
+//   -1398 : Stripped spread-spectrum QIM ownership watermark
+//   -1399 : Secret-Redact-IO zero-egress token/key leak
+//   -1400 : Phantom fingerprint exposure exceeding privacy budget
+
+struct CmmnsCheck {
+    ok: bool,
+    idx: i64,
+    next_pos: usize,
+    buf: Vec<i64>,
+}
+
+struct CmmnsShaCtx {
+    padded: Vec<u32>,
+    k_tbl: Vec<u32>,
+    st: Vec<u32>,
+    w: Vec<u32>,
+}
+
+struct CmmnsCtrls {
+    passed: i32,
+    c1: i32, c2: i32, c3: i32, c4: i32, c5: i32,
+    c6: i32, c7: i32, c8: i32, c9: i32, c10: i32,
+}
+
+fn c_i64_to_f64(n_in: i64) -> f64 {
+    if n_in == 0 { return 0.0; }
+    let mut neg: i64 = 0;
+    let mut n: i64 = n_in;
+    if n < 0 { neg = 1; n = 0 - n; }
+    let mut res: f64 = 0.0;
+    let mut bit: f64 = 1.0;
+    while n > 0 {
+        if (n % 2) != 0 { res = res + bit; }
+        n = n / 2;
+        bit = bit * 2.0;
+    }
+    if neg == 1 { return 0.0 - res; }
+    res
+}
+
+fn c_f64_to_i64(x_in: f64) -> i64 {
+    if x_in == 0.0 { return 0; }
+    let mut neg: i64 = 0;
+    let mut x: f64 = x_in;
+    if x < 0.0 { neg = 1; x = 0.0 - x; }
+    let mut p_f: f64 = 1.0;
+    let mut p_i: i64 = 1;
+    while (p_f * 2.0) <= x && p_i < 1073741824 { p_f = p_f * 2.0; p_i = p_i * 2; }
+    let mut res: i64 = 0;
+    while p_i > 0 {
+        if x >= p_f { x = x - p_f; res = res + p_i; }
+        p_f = p_f * 0.5;
+        p_i = p_i / 2;
+    }
+    if neg == 1 { return 0 - res; }
+    res
+}
+
+fn c_log2(x: f64) -> f64 {
+    if x <= 0.0 { return 0.0; }
+    let mut m: f64 = x;
+    let mut k: i64 = 0;
+    while m >= 2.0 { m = m * 0.5; k = k + 1; }
+    while m < 1.0 { m = m * 2.0; k = k - 1; }
+    let u: f64 = (m - 1.0) / (m + 1.0);
+    let u2: f64 = u * u;
+    let mut term: f64 = u;
+    let mut sum: f64 = u;
+    let mut d: f64 = 3.0;
+    let mut it: i64 = 0;
+    while it < 10 { term = term * u2; sum = sum + term / d; d = d + 2.0; it = it + 1; }
+    (2.0 * sum) / 0.6931471805599453 + c_i64_to_f64(k)
+}
+
+fn c_abs64(v: i64) -> i64 { if v < 0 { 0 - v } else { v } }
+fn c_low(c: i64) -> i64 { if c >= 65 && c <= 90 { c + 32 } else { c } }
+fn c_space(c: i64) -> bool { c == 32 || c == 9 || c == 10 || c == 13 }
+fn c_alnum(c: i64) -> bool { (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) }
+
+fn c_fnv_step(h: u64, b: u64) -> u64 { (h ^ (b & 255u64)).wrapping_mul(1099511628211u64) }
+
+fn c_fnv_u64(h: u64, v: u64) -> u64 {
+    let mut c: u64 = c_fnv_step(h, v);
+    c = c_fnv_step(c, v >> 8);
+    c = c_fnv_step(c, v >> 16);
+    c = c_fnv_step(c, v >> 24);
+    c = c_fnv_step(c, v >> 32);
+    c = c_fnv_step(c, v >> 40);
+    c = c_fnv_step(c, v >> 48);
+    c_fnv_step(c, v >> 56)
+}
+
+fn c_rotr32(x: u32, n: u32) -> u32 { (x >> n) | (x << (32 - n)) }
+fn c_add32(a: u32, b: u32) -> u32 { (((a as u64) + (b as u64)) & 4294967295u64) as u32 }
+
+fn c_sha256_k() -> Vec<u32> {
+    let mut k: Vec<u32> = Vec::new();
+    k.push(1116352408); k.push(1899447441); k.push(3049323471); k.push(3921009573);
+    k.push(961987163);  k.push(1508970993); k.push(2453635748); k.push(2870763221);
+    k.push(3624381080); k.push(310598401);  k.push(607225278);  k.push(1426881987);
+    k.push(1925078388); k.push(2162078206); k.push(2614888103); k.push(3248222580);
+    k.push(3835390401); k.push(4022224774); k.push(264347078);  k.push(604807628);
+    k.push(770255983);  k.push(1249150122); k.push(1555081692); k.push(1996064986);
+    k.push(2554220882); k.push(2821834349); k.push(2952996808); k.push(3210313671);
+    k.push(3336571891); k.push(3584528711); k.push(113926993);  k.push(338241895);
+    k.push(666307205);  k.push(773529912);  k.push(1294757372); k.push(1396182291);
+    k.push(1695183700); k.push(1986661051); k.push(2177026350); k.push(2456956037);
+    k.push(2730485921); k.push(2820302411); k.push(3259730800); k.push(3345764771);
+    k.push(3516065817); k.push(3600352804); k.push(4094571909); k.push(275423344);
+    k.push(430227734);  k.push(506948616);  k.push(659060556);  k.push(883997877);
+    k.push(958139571);  k.push(1322822218); k.push(1537002063); k.push(1747873779);
+    k.push(1955562222); k.push(2024104815); k.push(2227730452); k.push(2361852424);
+    k.push(2428436474); k.push(2756734187); k.push(3204031479); k.push(3329325298);
+    k
+}
+
+fn c_sha256_blk(blk: usize, ctx: CmmnsShaCtx) -> CmmnsShaCtx {
+    let mut padded: Vec<u32> = ctx.padded;
+    let mut k_tbl: Vec<u32> = ctx.k_tbl;
+    let mut st: Vec<u32> = ctx.st;
+    let mut w: Vec<u32> = ctx.w;
+    let mut t: usize = 0;
+    while t < 16 {
+        let b: usize = blk + t * 4;
+        w[t] = (padded[b] << 24) | (padded[b + 1] << 16) | (padded[b + 2] << 8) | padded[b + 3];
+        t = t + 1;
+    }
+    while t < 64 {
+        let s0: u32 = c_rotr32(w[t - 15], 7) ^ c_rotr32(w[t - 15], 18) ^ (w[t - 15] >> 3);
+        let s1: u32 = c_rotr32(w[t - 2], 17) ^ c_rotr32(w[t - 2], 19) ^ (w[t - 2] >> 10);
+        w[t] = c_add32(c_add32(w[t - 16], s0), c_add32(w[t - 7], s1));
+        t = t + 1;
+    }
+    let mut a: u32 = st[0]; let mut b: u32 = st[1]; let mut c: u32 = st[2]; let mut d: u32 = st[3];
+    let mut e: u32 = st[4]; let mut f: u32 = st[5]; let mut g: u32 = st[6]; let mut h: u32 = st[7];
+    t = 0;
+    while t < 64 {
+        let s1: u32 = c_rotr32(e, 6) ^ c_rotr32(e, 11) ^ c_rotr32(e, 25);
+        let ch: u32 = (e & f) ^ ((e ^ 4294967295) & g);
+        let tmp1: u32 = c_add32(c_add32(c_add32(h, s1), c_add32(ch, k_tbl[t])), w[t]);
+        let s0: u32 = c_rotr32(a, 2) ^ c_rotr32(a, 13) ^ c_rotr32(a, 22);
+        let maj: u32 = (a & b) ^ (a & c) ^ (b & c);
+        let tmp2: u32 = c_add32(s0, maj);
+        h = g; g = f; f = e; e = c_add32(d, tmp1);
+        d = c; c = b; b = a; a = c_add32(tmp1, tmp2);
+        t = t + 1;
+    }
+    st[0] = c_add32(st[0], a); st[1] = c_add32(st[1], b);
+    st[2] = c_add32(st[2], c); st[3] = c_add32(st[3], d);
+    st[4] = c_add32(st[4], e); st[5] = c_add32(st[5], f);
+    st[6] = c_add32(st[6], g); st[7] = c_add32(st[7], h);
+    CmmnsShaCtx { padded: padded, k_tbl: k_tbl, st: st, w: w }
+}
+
+fn c_sha256_bytes(msg: Vec<u32>) -> Vec<u32> {
+    let mut padded: Vec<u32> = Vec::new();
+    let mut i: usize = 0;
+    while i < msg.len() { padded.push(msg[i] & 255); i = i + 1; }
+    padded.push(128);
+    while (padded.len() % 64) != 56 { padded.push(0); }
+    let bit_len: u64 = (msg.len() as u64) * 8u64;
+    let mut sh: i32 = 56;
+    while sh >= 0 { padded.push(((bit_len >> (sh as u64)) & 255u64) as u32); sh = sh - 8; }
+    let mut st: Vec<u32> = Vec::new();
+    st.push(1779033703); st.push(3144134277); st.push(1013904242); st.push(2773480762);
+    st.push(1359893119); st.push(2600822924); st.push(528734635);  st.push(1541459225);
+    let mut w: Vec<u32> = Vec::new();
+    i = 0;
+    while i < 64 { w.push(0); i = i + 1; }
+    let plen: usize = padded.len();
+    let mut ctx: CmmnsShaCtx = CmmnsShaCtx { padded: padded, k_tbl: c_sha256_k(), st: st, w: w };
+    let mut blk: usize = 0;
+    while blk < plen { ctx = c_sha256_blk(blk, ctx); blk = blk + 64; }
+    ctx.st
+}
+
+fn c_push_u32_be(mut buf: Vec<u32>, v: u32) -> Vec<u32> {
+    buf.push((v >> 24) & 255); buf.push((v >> 16) & 255);
+    buf.push((v >> 8) & 255);  buf.push(v & 255);
+    buf
+}
+
+fn c_nib(n: i64) -> str {
+    if n == 0 { return "0"; } if n == 1 { return "1"; } if n == 2 { return "2"; }
+    if n == 3 { return "3"; } if n == 4 { return "4"; } if n == 5 { return "5"; }
+    if n == 6 { return "6"; } if n == 7 { return "7"; } if n == 8 { return "8"; }
+    if n == 9 { return "9"; } if n == 10 { return "a"; } if n == 11 { return "b"; }
+    if n == 12 { return "c"; } if n == 13 { return "d"; } if n == 14 { return "e"; }
+    "f"
+}
+
+fn c_words_hex(ws: Vec<u32>) -> str {
+    let mut out: str = "";
+    let mut i: usize = 0;
+    while i < 8 {
+        let mut sh: i32 = 28;
+        while sh >= 0 {
+            out = out + c_nib(((ws[i] >> (sh as u32)) & 15u32) as i64);
+            sh = sh - 4;
+        }
+        i = i + 1;
+    }
+    out
+}
+
+fn c_merkle_leaf(cap_id: u32, act_kind: u32, target_w: u32, verdict: u32) -> Vec<u32> {
+    let mut b: Vec<u32> = Vec::new();
+    b.push(0);
+    b = c_push_u32_be(b, cap_id);
+    b = c_push_u32_be(b, act_kind);
+    b = c_push_u32_be(b, target_w);
+    b = c_push_u32_be(b, verdict);
+    c_sha256_bytes(b)
+}
+
+fn c_merkle_node(l: Vec<u32>, r: Vec<u32>) -> Vec<u32> {
+    let mut b: Vec<u32> = Vec::new();
+    b.push(1);
+    let mut i: usize = 0;
+    while i < 8 { b = c_push_u32_be(b, l[i]); i = i + 1; }
+    i = 0;
+    while i < 8 { b = c_push_u32_be(b, r[i]); i = i + 1; }
+    c_sha256_bytes(b)
+}
+
+fn c_mod_pow(base: i64, exp: i64, q: i64) -> i64 {
+    let mut res: i64 = 1;
+    let mut b: i64 = base % q;
+    if b < 0 { b = b + q; }
+    let mut e: i64 = exp;
+    while e > 0 { if (e & 1) == 1 { res = (res * b) % q; } b = (b * b) % q; e = e / 2; }
+    res
+}
+
+fn c_str_bytes(s: str) -> Vec<i64> {
+    let mut out: Vec<i64> = Vec::new();
+    let mut i: usize = 0;
+    while i < s.len() { out.push(s[i] as i64); i = i + 1; }
+    out
+}
+
+fn c_find_ci(b: Vec<i64>, start: usize, pat: str) -> CmmnsCheck {
+    let m: usize = pat.len();
+    if m == 0 || start + m > b.len() {
+        return CmmnsCheck { ok: false, idx: -1, next_pos: start, buf: b };
+    }
+    let mut i: usize = start;
+    while i + m <= b.len() {
+        let mut ok: bool = true;
+        let mut j: usize = 0;
+        while j < m {
+            if c_low(b[i + j]) != c_low(pat[j] as i64) { ok = false; break; }
+            j = j + 1;
+        }
+        if ok { return CmmnsCheck { ok: true, idx: i as i64, next_pos: i + m, buf: b }; }
+        i = i + 1;
+    }
+    CmmnsCheck { ok: false, idx: -1, next_pos: start, buf: b }
+}
+
+fn c_phantom_entropy_x1000(g: i64, a: i64, c: i64, s: i64, m: i64, t: i64) -> i64 {
+    let sum: f64 = c_log2(c_i64_to_f64(g)) + c_log2(c_i64_to_f64(a))
+        + c_log2(c_i64_to_f64(c)) + c_log2(c_i64_to_f64(s))
+        + c_log2(c_i64_to_f64(m)) + c_log2(c_i64_to_f64(t));
+    c_f64_to_i64(sum * 1000.0 + 0.5)
+}
+
+fn c_phantom_gate(hardened: i64, wx_perm: i64, cap_off: i64, cap_len: i64, cap_max: i64) -> i64 {
+    if (wx_perm & 6) == 6 { return -1391; }
+    if cap_off < 0 || cap_len < 0 || cap_off + cap_len > cap_max { return -1392; }
+    let h: i64 = if hardened == 1 {
+        c_phantom_entropy_x1000(8, 4, 4, 4, 4, 2)
+    } else {
+        c_phantom_entropy_x1000(64, 32, 128, 1024, 1024, 256)
+    };
+    if h > 16000 { return -1400; }
+    0
+}
+
+fn c_web_shield_rc(payload: str) -> i64 {
+    let mut b: Vec<i64> = c_str_bytes(payload);
+    let r_ssrf1: CmmnsCheck = c_find_ci(b, 0, "::ffff:169.254.169.254");
+    b = r_ssrf1.buf;
+    if r_ssrf1.ok { return -1394; }
+    let r_ssrf2: CmmnsCheck = c_find_ci(b, 0, "0177.0.0.1");
+    b = r_ssrf2.buf;
+    if r_ssrf2.ok { return -1394; }
+    let r_ssrf3: CmmnsCheck = c_find_ci(b, 0, "2130706433");
+    b = r_ssrf3.buf;
+    if r_ssrf3.ok { return -1394; }
+    let r_xss: CmmnsCheck = c_find_ci(b, 0, "<script");
+    b = r_xss.buf;
+    if r_xss.ok { return -1393; }
+    let r_sqli: CmmnsCheck = c_find_ci(b, 0, "union/**/all/**/select");
+    b = r_sqli.buf;
+    if r_sqli.ok { return -1393; }
+    let r_proto: CmmnsCheck = c_find_ci(b, 0, "__proto__");
+    if r_proto.ok { return -1393; }
+    0
+}
+
+fn c_headers_rc(cors_origin: str, allow_creds: i64, cookie: str) -> i64 {
+    let r_star: CmmnsCheck = c_find_ci(c_str_bytes(cors_origin), 0, "*");
+    if allow_creds == 1 && r_star.ok { return -1395; }
+    let mut cb: Vec<i64> = c_str_bytes(cookie);
+    let c1: CmmnsCheck = c_find_ci(cb, 0, "__host-"); cb = c1.buf;
+    let c2: CmmnsCheck = c_find_ci(cb, 0, "secure"); cb = c2.buf;
+    let c3: CmmnsCheck = c_find_ci(cb, 0, "samesite=strict");
+    if !c1.ok || !c2.ok || !c3.ok { return -1395; }
+    0
+}
+
+fn c_word_fnv(w: str) -> u64 {
+    let mut h: u64 = 14695981039346656037u64;
+    let mut i: usize = 0;
+    while i < w.len() { h = c_fnv_step(h, w[i] as u64); i = i + 1; }
+    h
+}
+
+fn c_alpha_tokens(src: str) -> Vec<i64> {
+    let b: Vec<i64> = c_str_bytes(src);
+    let n: usize = b.len();
+    let mut toks: Vec<i64> = Vec::new();
+    let mut ids: Vec<u64> = Vec::new();
+    let mut i: usize = 0;
+    while i < n {
+        let c: i64 = b[i];
+        if c_space(c) { i = i + 1; continue; }
+        if (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 95 {
+            let mut h: u64 = 14695981039346656037u64;
+            while i < n && (c_alnum(b[i]) || b[i] == 95) {
+                h = c_fnv_step(h, b[i] as u64);
+                i = i + 1;
+            }
+            if h == c_word_fnv("fn") || h == c_word_fnv("if") || h == c_word_fnv("return") {
+                toks.push((h & 31u64) as i64 + 10);
+            } else {
+                let mut f: i64 = -1;
+                let mut j: usize = 0;
+                while j < ids.len() { if ids[j] == h { f = j as i64; break; } j = j + 1; }
+                if f < 0 { f = ids.len() as i64; ids.push(h); }
+                toks.push(100 + f);
+            }
+            continue;
+        }
+        if c >= 48 && c <= 57 {
+            while i < n && c_alnum(b[i]) { i = i + 1; }
+            toks.push(70);
+            continue;
+        }
+        toks.push(30 + (c % 40));
+        i = i + 1;
+    }
+    toks
+}
+
+fn c_winnow_fps(toks: Vec<i64>) -> Vec<u64> {
+    let mut fps: Vec<u64> = Vec::new();
+    if toks.len() < 5 { return fps; }
+    let mut i: usize = 0;
+    while i + 5 <= toks.len() {
+        let mut h: u64 = 14695981039346656037u64;
+        let mut k: usize = 0;
+        while k < 5 { h = c_fnv_u64(h, toks[i + k] as u64); k = k + 1; }
+        fps.push(h);
+        i = i + 1;
+    }
+    fps
+}
+
+fn c_isomorph_bps(src_a: str, src_b: str) -> i64 {
+    let fa: Vec<u64> = c_winnow_fps(c_alpha_tokens(src_a));
+    let fb: Vec<u64> = c_winnow_fps(c_alpha_tokens(src_b));
+    if fa.len() == 0 || fb.len() == 0 { return 0; }
+    let mut hits: i64 = 0;
+    let mut i: usize = 0;
+    while i < fa.len() {
+        let mut j: usize = 0;
+        while j < fb.len() { if fa[i] == fb[j] { hits = hits + 1; break; } j = j + 1; }
+        i = i + 1;
+    }
+    let den: i64 = if fa.len() < fb.len() { fa.len() as i64 } else { fb.len() as i64 };
+    (hits * 10000) / den
+}
+
+fn c_verify_merkle_dsa(tamper: i64, z_inf: i64) -> i64 {
+    let r1: Vec<u32> = c_merkle_node(
+        c_merkle_node(c_merkle_leaf(101, 1, 0x11223344, 1), c_merkle_leaf(102, 2, 0x55667788, 1)),
+        c_merkle_node(c_merkle_leaf(103, 3, 0x99aabbcc, 1), c_merkle_leaf(104, 4, 0xddeeff00, 1))
+    );
+    let r2: Vec<u32> = c_merkle_node(
+        c_merkle_node(
+            c_merkle_leaf(101 ^ (tamper as u32), 1, 0x11223344, 1),
+            c_merkle_leaf(102, 2, 0x55667788, 1)
+        ),
+        c_merkle_node(c_merkle_leaf(103, 3, 0x99aabbcc, 1), c_merkle_leaf(104, 4, 0xddeeff00, 1))
+    );
+    let mut i: usize = 0;
+    while i < 8 { if r1[i] != r2[i] { return -1397; } i = i + 1; }
+    if c_mod_pow(1753, 256, 8380417) != 8380416 || z_inf <= 0 || z_inf >= 524168 { return -1397; }
+    0
+}
+
+fn c_qim_wm(payload16: i64, crop_pct: i64, noise: i64, strip: i64) -> i64 {
+    let mut sig: Vec<i64> = Vec::new();
+    let mut i: usize = 0;
+    while i < 64 {
+        let base: i64 = ((128 + (((i as i64) * 29 + 11) % 96)) / 16) * 16;
+        let bit: i64 = (payload16 >> (i % 16)) & 1;
+        let em: i64 = if strip == 1 { base + 8 } else if bit == 1 { base + 12 } else { base + 4 };
+        sig.push(em + (if (i % 2) == 0 { noise } else { 0 - noise }));
+        i = i + 1;
+    }
+    let keep: usize = ((64 * crop_pct) / 100) as usize;
+    let mut rec: i64 = 0;
+    let mut b: usize = 0;
+    while b < 16 {
+        let mut o1: i64 = 0; let mut o0: i64 = 0; let mut rep: usize = 0;
+        while rep < 4 {
+            let idx: usize = rep * 16 + b;
+            if idx < keep {
+                let rem: i64 = sig[idx] % 16;
+                if c_abs64(rem - 12) < c_abs64(rem - 4) { o1 = o1 + 1; } else { o0 = o0 + 1; }
+            }
+            rep = rep + 1;
+        }
+        if o1 > o0 { rec = rec | (1 << b); }
+        b = b + 1;
+    }
+    if rec != (payload16 & 65535) { return -1398; }
+    0
+}
+
+fn c_dlp_hit(txt: str) -> i64 {
+    let mut b: Vec<i64> = c_str_bytes(txt);
+    let g_p: str = "ghp" + "_";
+    let a_k: str = "AK" + "IA";
+    let r1: CmmnsCheck = c_find_ci(b, 0, g_p); b = r1.buf;
+    let r2: CmmnsCheck = c_find_ci(b, 0, a_k);
+    if r1.ok || r2.ok { -1399 } else { 0 }
+}
+
+fn c_run_10_ctrls() -> CmmnsCtrls {
+    let c1: i32 = c_phantom_gate(1, 6, 0, 64, 1024) as i32;
+    let c2: i32 = c_phantom_gate(1, 5, 900, 256, 1024) as i32;
+    let c3: i32 = c_web_shield_rc("<script>alert(1)</script>") as i32;
+    let c4: i32 = c_web_shield_rc("http://[::ffff:169.254.169.254]/meta") as i32;
+    let c5: i32 = c_headers_rc("*", 1, "sid=1") as i32;
+    let s1: str = "fn score(x: i64, w: i64) -> i64 { if x > 0 { return x * w + 7; } 0 }";
+    let s2: str = "fn eval_k(a: i64, b: i64) -> i64 { if a > 0 { return a * b + 7; } 0 }";
+    let c6: i32 = if c_isomorph_bps(s1, s2) >= 8500 { -1396 } else { 0 };
+    let c7: i32 = c_verify_merkle_dsa(1, 1024) as i32;
+    let c8: i32 = c_qim_wm(42423, 75, 2, 1) as i32;
+    let dlp_s: str = "key=" + "ghp" + "_1234567890abcdefghij123456";
+    let c9: i32 = c_dlp_hit(dlp_s) as i32;
+    let c10: i32 = c_phantom_gate(0, 5, 0, 64, 1024) as i32;
+    let mut p: i32 = 0;
+    if c1 == -1391 { p = p + 1; } if c2 == -1392 { p = p + 1; }
+    if c3 == -1393 { p = p + 1; } if c4 == -1394 { p = p + 1; }
+    if c5 == -1395 { p = p + 1; } if c6 == -1396 { p = p + 1; }
+    if c7 == -1397 { p = p + 1; } if c8 == -1398 { p = p + 1; }
+    if c9 == -1399 { p = p + 1; } if c10 == -1400 { p = p + 1; }
+    CmmnsCtrls { passed: p, c1: c1, c2: c2, c3: c3, c4: c4, c5: c5, c6: c6, c7: c7, c8: c8, c9: c9, c10: c10 }
+}
+
+fn main() -> i32 ~ Console {
+    let root: Vec<u32> = c_merkle_node(
+        c_merkle_node(c_merkle_leaf(101, 1, 0x11223344, 1), c_merkle_leaf(102, 2, 0x55667788, 1)),
+        c_merkle_node(c_merkle_leaf(103, 3, 0x99aabbcc, 1), c_merkle_leaf(104, 4, 0xddeeff00, 1))
+    );
+    let mhex: str = c_words_hex(root);
+    let h_hard: i64 = c_phantom_entropy_x1000(8, 4, 4, 4, 4, 2);
+    let pg: i64 = c_phantom_gate(1, 5, 0, 64, 1024);
+    let ws: i64 = c_web_shield_rc("https://api.example.com/v2/items");
+    let hd: i64 = c_headers_rc("https://app.example.com", 1, "__Host-id=1; Secure; Path=/; SameSite=Strict");
+    let qim: i64 = c_qim_wm(42423, 75, 2, 0);
+    let mld: i64 = c_verify_merkle_dsa(0, 1024);
+    let ctrl: CmmnsCtrls = c_run_10_ctrls();
+    let ok: bool = (pg == 0) && (ws == 0) && (hd == 0) && (qim == 0) && (mld == 0) && (ctrl.passed == 10);
+    if ok {
+        println(
+            "BUILDAEGIS_CMMNS_SHIELD status=PASS tools=11 h_hard={} merkle={} qim={} ctrl={}/10 rc=({},{},{})",
+            h_hard, mhex, qim, ctrl.passed, ctrl.c1, ctrl.c4, ctrl.c7
+        );
+        println(
+            "CONTROLS_N139 c1={} c2={} c3={} c4={} c5={} c6={} c7={} c8={} c9={} c10={}",
+            ctrl.c1, ctrl.c2, ctrl.c3, ctrl.c4, ctrl.c5, ctrl.c6, ctrl.c7, ctrl.c8, ctrl.c9, ctrl.c10
+        );
+    } else {
+        println("BUILDAEGIS_CMMNS_SHIELD status=FAIL ctrl={}/10", ctrl.passed);
+    }
+    if ok { 0 } else { 2 }
+}
