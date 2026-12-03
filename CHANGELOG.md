@@ -5,6 +5,11 @@ were not published to a store.
 
 ## Unreleased
 
+## 3.13.0 (2026-12-02)
+
+- Added the BuildAegis N139 defensive verification kernel (`kernels/buildaegis_cmmns_shield_n139.bld` + certified `buildlang.superopt-cert/v1`, `tests/buildlang-kernels-n139.test.js`) unifying 11 owned security systems (Phantom, WARDEN, Orca, Array, Seed, Aleph, BuildShield, Isomorph, Sofer, EMET, Secret-Redact-IO) into endpoint privacy budget enforcement, `O(N)` zero-ReDoS web/SSRF/header verification, renamed-AST IP-leak detection, QIM watermarking, zero-egress DLP scanning, and FIPS 180-4 SHA-256 RFC 6962 Merkle + ML-DSA-87 provenance with `10/10` fail-closed negative controls (`-1391..-1400`).
+- Synchronized the MV3 browser extension (`Chrome`, `Firefox`), CLI, citation metadata, and `docs/store/amo-source-3.13.0.zip` on `v3.13.0`.
+
 ## 3.12.0 (2026-12-01)
 
 - Synchronized the MV3 browser extension (`Chrome` `.zip`, `Firefox` `.xpi`), offline `cmmns` CLI, RFC 6962 `cmmns provenance cib-verify` Merkle verifier, and `32` Browser/V8 WebAssembly verification modules on `v3.12.0`.

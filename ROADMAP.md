@@ -1,6 +1,10 @@
-# CMMNS (The Commons) Roadmap (v3.12.0, 2026-12-01)
+# CMMNS (The Commons) Roadmap (v3.13.0, 2026-12-02)
 
 CMMNS puts primary-source provenance, clean-room media lineage, and cryptographic verification directly in the reader's hands on their own computer, keeping evidence inspectable and portable across platforms without central gatekeepers or surveillance.
+
+## Delivered Through v3.13.0 (2026-12-02)
+
+- **N139 BuildAegis Defensive Endpoint, Web & IP Security Shield:** Added `kernels/buildaegis_cmmns_shield_n139.bld`, its superoptimizer proof certificate (`buildlang.superopt-cert/v1`), and `tests/buildlang-kernels-n139.test.js`, unifying 11 owned security modules with `10/10` fail-closed negative controls (`-1391..-1400`).
 
 ## Delivered Through v3.12.0 (2026-12-01)
 
