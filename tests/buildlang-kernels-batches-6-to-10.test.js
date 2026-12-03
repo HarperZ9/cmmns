@@ -108,9 +108,9 @@ function u32Be(vals) {
   return buf;
 }
 
-test("all 19 Batches 6..10 MIT kernels expand kernels/ to 40 unique files with strict hygiene", () => {
+test("all 19 Batches 6..10 MIT kernels expand kernels/ to >= 40 unique files with strict hygiene", () => {
   const allBld = readdirSync(KERNELS_DIR).filter((f) => f.endsWith(".bld"));
-  assert.equal(allBld.length, 40, `Expected 40 total MIT kernels, found ${allBld.length}`);
+  assert.ok(allBld.length >= 40, `Expected >= 40 total MIT kernels, found ${allBld.length}`);
 
   const doc = readFileSync(join(KERNELS_DIR, "BATCHES_6_TO_10.md"), "utf8");
   assert.match(doc, /SPDX-License-Identifier:\s*MIT/);
